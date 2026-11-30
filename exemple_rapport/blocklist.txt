@@ -1,0 +1,15 @@
+# PyHunter 1.0.0 — liste de blocage (à relire avant application)
+# Format : valeur  # alertes liées
+
+[IP externes]
+198.51.100.23  # A-002
+203.0.113.45  # A-001
+203.0.113.99  # A-003
+
+[Domaines]
+dga-lab.test  # A-004
+tunnel-lab.test  # A-005
+
+[Postes internes à isoler et analyser]
+192.168.56.20  # A-004
+192.168.56.31  # A-005

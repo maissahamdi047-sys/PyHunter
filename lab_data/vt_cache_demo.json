@@ -1,0 +1,62 @@
+{
+  "ip:203.0.113.45": {
+    "verdict": "malveillant",
+    "malicious": 14,
+    "suspicious": 2,
+    "harmless": 55,
+    "reputation": -40,
+    "pays": "XX",
+    "proprietaire": "AS-DEMO-1",
+    "source": "demo-synthétique (valeurs fictives)",
+    "permanent": true,
+    "cached_at": 1795956094.638643
+  },
+  "ip:198.51.100.23": {
+    "verdict": "malveillant",
+    "malicious": 21,
+    "suspicious": 2,
+    "harmless": 55,
+    "reputation": -40,
+    "pays": "XX",
+    "proprietaire": "AS-DEMO-2",
+    "source": "demo-synthétique (valeurs fictives)",
+    "permanent": true,
+    "cached_at": 1795956094.638643
+  },
+  "ip:203.0.113.99": {
+    "verdict": "malveillant",
+    "malicious": 9,
+    "suspicious": 2,
+    "harmless": 55,
+    "reputation": -40,
+    "pays": "XX",
+    "proprietaire": "AS-DEMO-3",
+    "source": "demo-synthétique (valeurs fictives)",
+    "permanent": true,
+    "cached_at": 1795956094.638643
+  },
+  "domain:dga-lab.test": {
+    "verdict": "malveillant",
+    "malicious": 18,
+    "suspicious": 2,
+    "harmless": 55,
+    "reputation": -40,
+    "pays": "",
+    "proprietaire": "",
+    "source": "demo-synthétique (valeurs fictives)",
+    "permanent": true,
+    "cached_at": 1795956094.638643
+  },
+  "domain:tunnel-lab.test": {
+    "verdict": "malveillant",
+    "malicious": 11,
+    "suspicious": 2,
+    "harmless": 55,
+    "reputation": -40,
+    "pays": "",
+    "proprietaire": "",
+    "source": "demo-synthétique (valeurs fictives)",
+    "permanent": true,
+    "cached_at": 1795956094.638643
+  }
+}

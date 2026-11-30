@@ -1,0 +1,127 @@
+[
+  {
+    "alert_id": "A-001",
+    "type": "network-detection",
+    "source_tool": "PyHunter 1.0.0",
+    "rule_id": "PS-001",
+    "title": "Scan de ports TCP (SYN)",
+    "severity": "moyenne",
+    "risk_score": 50,
+    "risk_level": "moyen",
+    "src_ip": "203.0.113.45",
+    "first_seen": "2026-11-27T09:05:00Z",
+    "last_seen": "2026-11-27T09:05:05Z",
+    "mitre_attack": [
+      "T1046"
+    ],
+    "kill_chain": "Reconnaissance",
+    "observables": [
+      {
+        "type": "ip",
+        "value": "203.0.113.45",
+        "verdict": "malveillant"
+      }
+    ]
+  },
+  {
+    "alert_id": "A-002",
+    "type": "network-detection",
+    "source_tool": "PyHunter 1.0.0",
+    "rule_id": "BF-001",
+    "title": "Brute force SSH",
+    "severity": "critique",
+    "risk_score": 90,
+    "risk_level": "critique",
+    "src_ip": "198.51.100.23",
+    "first_seen": "2026-11-27T09:07:00Z",
+    "last_seen": "2026-11-27T09:07:48Z",
+    "mitre_attack": [
+      "T1110",
+      "T1078"
+    ],
+    "kill_chain": "Exploitation",
+    "observables": [
+      {
+        "type": "ip",
+        "value": "198.51.100.23",
+        "verdict": "malveillant"
+      }
+    ]
+  },
+  {
+    "alert_id": "A-003",
+    "type": "network-detection",
+    "source_tool": "PyHunter 1.0.0",
+    "rule_id": "BF-002",
+    "title": "Brute force RDP",
+    "severity": "critique",
+    "risk_score": 90,
+    "risk_level": "critique",
+    "src_ip": "203.0.113.99",
+    "first_seen": "2026-11-27T09:10:00Z",
+    "last_seen": "2026-11-27T09:10:43Z",
+    "mitre_attack": [
+      "T1110",
+      "T1078"
+    ],
+    "kill_chain": "Exploitation",
+    "observables": [
+      {
+        "type": "ip",
+        "value": "203.0.113.99",
+        "verdict": "malveillant"
+      }
+    ]
+  },
+  {
+    "alert_id": "A-004",
+    "type": "network-detection",
+    "source_tool": "PyHunter 1.0.0",
+    "rule_id": "DNS-001",
+    "title": "Requêtes DNS suspectes (entropie élevée)",
+    "severity": "haute",
+    "risk_score": 75,
+    "risk_level": "critique",
+    "src_ip": "192.168.56.20",
+    "first_seen": "2026-11-27T09:12:00Z",
+    "last_seen": "2026-11-27T09:13:36Z",
+    "mitre_attack": [
+      "T1071.004",
+      "T1568.002"
+    ],
+    "kill_chain": "Command & Control",
+    "observables": [
+      {
+        "type": "domain",
+        "value": "dga-lab.test",
+        "verdict": "malveillant"
+      }
+    ]
+  },
+  {
+    "alert_id": "A-005",
+    "type": "network-detection",
+    "source_tool": "PyHunter 1.0.0",
+    "rule_id": "DNS-001",
+    "title": "Requêtes DNS suspectes (entropie élevée)",
+    "severity": "haute",
+    "risk_score": 80,
+    "risk_level": "critique",
+    "src_ip": "192.168.56.31",
+    "first_seen": "2026-11-27T09:18:00Z",
+    "last_seen": "2026-11-27T09:18:22Z",
+    "mitre_attack": [
+      "T1071.004",
+      "T1568.002",
+      "T1048"
+    ],
+    "kill_chain": "Command & Control",
+    "observables": [
+      {
+        "type": "domain",
+        "value": "tunnel-lab.test",
+        "verdict": "malveillant"
+      }
+    ]
+  }
+]

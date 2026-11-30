@@ -1,0 +1,8 @@
+# PyHunter 1.0.0 — liste de blocage (à relire avant application)
+# Format : valeur  # alertes liées
+
+[IP externes]
+
+[Domaines]
+
+[Postes internes à isoler et analyser]

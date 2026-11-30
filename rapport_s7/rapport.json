@@ -1,0 +1,492 @@
+{
+  "outil": "PyHunter 1.0.0",
+  "genere_le": "2026-11-29T12:57:17Z",
+  "meta": {
+    "fichiers": [
+      "lab_attaque.pcap",
+      "auth.log",
+      "security_events.xml"
+    ],
+    "regles": [
+      "PS-001",
+      "BF-001",
+      "BF-002",
+      "DNS-001"
+    ],
+    "enrichissement": {
+      "mode": "hors ligne",
+      "cache": 3,
+      "api": 0,
+      "erreurs": 0
+    },
+    "evenements_analyses": 262
+  },
+  "synthese": {
+    "total_alertes": 3,
+    "par_severite": {
+      "critique": 1,
+      "haute": 2,
+      "moyenne": 0,
+      "faible": 0
+    },
+    "ip_sources": [
+      "192.168.56.20",
+      "192.168.56.31",
+      "203.0.113.99"
+    ]
+  },
+  "score_global": {
+    "score": 93,
+    "niveau": "critique",
+    "explication": [
+      "Alerte la plus grave : A-001 (Brute force RDP) = 90/100",
+      "+3 : 2 phases de la Kill Chain couvertes (attaque structurée)",
+      "= 93/100 → niveau critique"
+    ]
+  },
+  "recit": [
+    "09:10:00Z · la source externe 203.0.113.99 : Brute force RDP (30 évts) — puis une connexion réussie : compte compromis.",
+    "09:12:00Z · le poste interne 192.168.56.20 : Requêtes DNS suspectes (entropie élevée) (11 évts).",
+    "09:18:00Z · le poste interne 192.168.56.31 : Requêtes DNS suspectes (entropie élevée) (12 évts).",
+    "Phases de la Kill Chain observées : Exploitation → Commande & contrôle."
+  ],
+  "kill_chain": [
+    {
+      "phase": "Reconnaissance",
+      "libelle": "Reconnaissance",
+      "alertes": [],
+      "couverte": false
+    },
+    {
+      "phase": "Weaponization",
+      "libelle": "Armement",
+      "alertes": [],
+      "couverte": false
+    },
+    {
+      "phase": "Delivery",
+      "libelle": "Livraison",
+      "alertes": [],
+      "couverte": false
+    },
+    {
+      "phase": "Exploitation",
+      "libelle": "Exploitation",
+      "alertes": [
+        "A-001"
+      ],
+      "couverte": true
+    },
+    {
+      "phase": "Installation",
+      "libelle": "Installation",
+      "alertes": [],
+      "couverte": false
+    },
+    {
+      "phase": "Command & Control",
+      "libelle": "Commande & contrôle",
+      "alertes": [
+        "A-002",
+        "A-003"
+      ],
+      "couverte": true
+    },
+    {
+      "phase": "Actions on Objectives",
+      "libelle": "Actions sur objectifs",
+      "alertes": [],
+      "couverte": false
+    }
+  ],
+  "sources": [
+    {
+      "ip": "203.0.113.99",
+      "interne": false,
+      "alertes": [
+        "A-001"
+      ],
+      "regles": [
+        "BF-002"
+      ],
+      "phases": [
+        "Exploitation"
+      ],
+      "techniques": [
+        "T1078",
+        "T1110"
+      ],
+      "severite_max": "critique",
+      "score": 90,
+      "premier": "2026-11-27T09:10:00Z",
+      "dernier": "2026-11-27T09:10:43Z",
+      "verdict_ti": "malveillant",
+      "role": "source externe hostile"
+    },
+    {
+      "ip": "192.168.56.31",
+      "interne": true,
+      "alertes": [
+        "A-003"
+      ],
+      "regles": [
+        "DNS-001"
+      ],
+      "phases": [
+        "Command & Control"
+      ],
+      "techniques": [
+        "T1048",
+        "T1071.004",
+        "T1568.002"
+      ],
+      "severite_max": "haute",
+      "score": 80,
+      "premier": "2026-11-27T09:18:00Z",
+      "dernier": "2026-11-27T09:18:22Z",
+      "verdict_ti": "non enrichi",
+      "role": "poste interne suspect"
+    },
+    {
+      "ip": "192.168.56.20",
+      "interne": true,
+      "alertes": [
+        "A-002"
+      ],
+      "regles": [
+        "DNS-001"
+      ],
+      "phases": [
+        "Command & Control"
+      ],
+      "techniques": [
+        "T1071.004",
+        "T1568.002"
+      ],
+      "severite_max": "haute",
+      "score": 75,
+      "premier": "2026-11-27T09:12:00Z",
+      "dernier": "2026-11-27T09:13:36Z",
+      "verdict_ti": "non enrichi",
+      "role": "poste interne suspect"
+    }
+  ],
+  "confinement": {
+    "ip_a_bloquer": {
+      "203.0.113.99": [
+        "A-001"
+      ]
+    },
+    "domaines_a_bloquer": {
+      "dga-lab.test": [
+        "A-002"
+      ],
+      "tunnel-lab.test": [
+        "A-003"
+      ]
+    },
+    "hotes_a_isoler": {
+      "192.168.56.20": [
+        "A-002"
+      ],
+      "192.168.56.31": [
+        "A-003"
+      ]
+    }
+  },
+  "alertes": [
+    {
+      "id": "A-001",
+      "rule_id": "BF-002",
+      "titre": "Brute force RDP",
+      "severite": "critique",
+      "attack": [
+        "T1110",
+        "T1078"
+      ],
+      "kill_chain": "Exploitation",
+      "src_ip": "203.0.113.99",
+      "debut": "2026-11-27T09:10:00Z",
+      "fin": "2026-11-27T09:10:43Z",
+      "nombre": 30,
+      "sources": [
+        "evtx"
+      ],
+      "description": "Rafale d'événements 4625 (échec d'ouverture de session) liés à RDP. ATTENTION : une ouverture de session réussie suit les échecs -> compromission probable.",
+      "details": {
+        "service": "rdp",
+        "comptes_cibles": {
+          "Administrator": 27,
+          "backup": 1,
+          "support": 1,
+          "admin": 1
+        },
+        "comptes_distincts": 4,
+        "echecs_par_minute": 41.4,
+        "succes_apres_echecs": [
+          {
+            "compte": "Administrator",
+            "heure": "2026-11-27T09:10:52Z"
+          }
+        ]
+      },
+      "preuves": [
+        "[2026-11-27T09:10:00Z] EventID=4625 LogonType=3 User=Administrator IP=203.0.113.99",
+        "[2026-11-27T09:10:01Z] EventID=4625 LogonType=3 User=Administrator IP=203.0.113.99",
+        "[2026-11-27T09:10:03Z] EventID=4625 LogonType=3 User=Administrator IP=203.0.113.99",
+        "[2026-11-27T09:10:04Z] EventID=4625 LogonType=3 User=Administrator IP=203.0.113.99",
+        "[2026-11-27T09:10:06Z] EventID=4625 LogonType=3 User=Administrator IP=203.0.113.99",
+        "... (25 événements intermédiaires omis) ...",
+        "[2026-11-27T09:10:52Z] EventID=4624 LogonType=10 User=Administrator IP=203.0.113.99"
+      ],
+      "iocs": [
+        {
+          "type": "ip",
+          "value": "203.0.113.99",
+          "enrichissement": {
+            "verdict": "malveillant",
+            "malicious": 9,
+            "suspicious": 2,
+            "harmless": 55,
+            "reputation": -40,
+            "pays": "XX",
+            "proprietaire": "AS-DEMO-3",
+            "source": "demo-synthétique (valeurs fictives) (cache)",
+            "permanent": true
+          }
+        }
+      ],
+      "reponse": [
+        "Confinement — bloquer l'IP source, restreindre le port 3389 (VPN / liste blanche)",
+        "Chercher un événement 4624 (succès) de la même IP après les échecs",
+        "Éradication — réinitialiser les identifiants, activer NLA et verrouillage de compte",
+        "Récupération — revue des sessions RDP actives et des comptes locaux"
+      ],
+      "score": 90,
+      "niveau": "critique",
+      "score_detail": [
+        "Sévérité de la règle « critique » : base 75",
+        "+10 : IOC confirmé malveillant par la Threat Intelligence",
+        "+5 : ouverture de session réussie après les échecs (compromission probable)",
+        "= 90/100 → niveau critique"
+      ]
+    },
+    {
+      "id": "A-002",
+      "rule_id": "DNS-001",
+      "titre": "Requêtes DNS suspectes (entropie élevée)",
+      "severite": "haute",
+      "attack": [
+        "T1071.004",
+        "T1568.002"
+      ],
+      "kill_chain": "Command & Control",
+      "src_ip": "192.168.56.20",
+      "debut": "2026-11-27T09:12:00Z",
+      "fin": "2026-11-27T09:13:36Z",
+      "nombre": 11,
+      "sources": [
+        "pcap"
+      ],
+      "description": "Sous-domaines pseudo-aléatoires (DGA) ou très longs (tunnel DNS) vers un même domaine.",
+      "details": {
+        "domaine": "dga-lab.test",
+        "poste_emetteur": "192.168.56.20",
+        "entropie_moyenne": 3.75,
+        "entropie_max": 3.88,
+        "sous_domaines_distincts": 11,
+        "longueur_max_sous_domaine": 22,
+        "profil": "DGA probable (labels pseudo-aléatoires)"
+      },
+      "preuves": [
+        "[2026-11-27T09:12:00Z] DNS 192.168.56.20 -> 192.168.56.2 A? q9ah8rvhs1k3aq6l6gt6.dga-lab.test",
+        "[2026-11-27T09:12:08Z] DNS 192.168.56.20 -> 192.168.56.2 A? jxk87au5bhxtpdpff.dga-lab.test",
+        "[2026-11-27T09:12:16Z] DNS 192.168.56.20 -> 192.168.56.2 A? e8ii49kq71n8mtzx272.dga-lab.test",
+        "[2026-11-27T09:12:32Z] DNS 192.168.56.20 -> 192.168.56.2 A? 5n8i4p40mgg1w103dgdzv.dga-lab.test",
+        "[2026-11-27T09:12:40Z] DNS 192.168.56.20 -> 192.168.56.2 A? gpmm82i1lr3pe29gd8afpk.dga-lab.test",
+        "... (5 événements intermédiaires omis) ...",
+        "[2026-11-27T09:13:36Z] DNS 192.168.56.20 -> 192.168.56.2 A? pgw90jpkl0blv0prkgyc4.dga-lab.test"
+      ],
+      "iocs": [
+        {
+          "type": "domain",
+          "value": "dga-lab.test",
+          "enrichissement": {
+            "verdict": "malveillant",
+            "malicious": 18,
+            "suspicious": 2,
+            "harmless": 55,
+            "reputation": -40,
+            "pays": "",
+            "proprietaire": "",
+            "source": "demo-synthétique (valeurs fictives) (cache)",
+            "permanent": true
+          }
+        }
+      ],
+      "reponse": [
+        "Confinement — isoler le poste émetteur, bloquer le domaine au niveau du résolveur DNS",
+        "Analyser le poste (processus, tâches planifiées) pour trouver le malware à l'origine",
+        "Éradication — supprimer le malware et sa persistance, réinitialiser les identifiants",
+        "Récupération — restaurer depuis une sauvegarde saine, surveiller le DNS pendant 30 jours"
+      ],
+      "score": 75,
+      "niveau": "critique",
+      "score_detail": [
+        "Sévérité de la règle « haute » : base 60",
+        "+10 : IOC confirmé malveillant par la Threat Intelligence",
+        "+5 : poste interne communiquant avec une infrastructure C2 probable",
+        "= 75/100 → niveau critique"
+      ]
+    },
+    {
+      "id": "A-003",
+      "rule_id": "DNS-001",
+      "titre": "Requêtes DNS suspectes (entropie élevée)",
+      "severite": "haute",
+      "attack": [
+        "T1071.004",
+        "T1568.002",
+        "T1048"
+      ],
+      "kill_chain": "Command & Control",
+      "src_ip": "192.168.56.31",
+      "debut": "2026-11-27T09:18:00Z",
+      "fin": "2026-11-27T09:18:22Z",
+      "nombre": 12,
+      "sources": [
+        "pcap"
+      ],
+      "description": "Sous-domaines pseudo-aléatoires (DGA) ou très longs (tunnel DNS) vers un même domaine.",
+      "details": {
+        "domaine": "tunnel-lab.test",
+        "poste_emetteur": "192.168.56.31",
+        "entropie_moyenne": 4.49,
+        "entropie_max": 4.72,
+        "sous_domaines_distincts": 12,
+        "longueur_max_sous_domaine": 48,
+        "profil": "tunnel DNS probable (labels très longs)"
+      },
+      "preuves": [
+        "[2026-11-27T09:18:00Z] DNS 192.168.56.31 -> 192.168.56.2 A? myeyoho3s2c6birmnt4mz766ilnz5nrnlwd2dfaxuzupnsp3.tunnel-lab.test",
+        "[2026-11-27T09:18:02Z] DNS 192.168.56.31 -> 192.168.56.2 A? ii44wcp4itabxthexcmazer7n5cpg7sy3hwydotdlnj4stkq.tunnel-lab.test",
+        "[2026-11-27T09:18:04Z] DNS 192.168.56.31 -> 192.168.56.2 A? 2wadbg3p4h3pwlm75sbft5u2dxrsvhdcfhyulzrni2nzhkjq.tunnel-lab.test",
+        "[2026-11-27T09:18:06Z] DNS 192.168.56.31 -> 192.168.56.2 A? nlvfyc6q6nzlknlxufx6hvtoad2h6gmfoz7pf3aap5345v4j.tunnel-lab.test",
+        "[2026-11-27T09:18:08Z] DNS 192.168.56.31 -> 192.168.56.2 A? osiczodlcw27bktq6c6ydafoxrbu7lvl7lshamswty6v22lo.tunnel-lab.test",
+        "... (6 événements intermédiaires omis) ...",
+        "[2026-11-27T09:18:22Z] DNS 192.168.56.31 -> 192.168.56.2 A? gu7dfs2ezgz6nr4mw72vsr6izmy7qz54exsxak2yogvkrniv.tunnel-lab.test"
+      ],
+      "iocs": [
+        {
+          "type": "domain",
+          "value": "tunnel-lab.test",
+          "enrichissement": {
+            "verdict": "malveillant",
+            "malicious": 11,
+            "suspicious": 2,
+            "harmless": 55,
+            "reputation": -40,
+            "pays": "",
+            "proprietaire": "",
+            "source": "demo-synthétique (valeurs fictives) (cache)",
+            "permanent": true
+          }
+        }
+      ],
+      "reponse": [
+        "Confinement — isoler le poste émetteur, bloquer le domaine au niveau du résolveur DNS",
+        "Analyser le poste (processus, tâches planifiées) pour trouver le malware à l'origine",
+        "Éradication — supprimer le malware et sa persistance, réinitialiser les identifiants",
+        "Récupération — restaurer depuis une sauvegarde saine, surveiller le DNS pendant 30 jours"
+      ],
+      "score": 80,
+      "niveau": "critique",
+      "score_detail": [
+        "Sévérité de la règle « haute » : base 60",
+        "+10 : IOC confirmé malveillant par la Threat Intelligence",
+        "+5 : tunnel DNS probable (exfiltration)",
+        "+5 : poste interne communiquant avec une infrastructure C2 probable",
+        "= 80/100 → niveau critique"
+      ]
+    }
+  ],
+  "chronologie": [
+    {
+      "heure": "2026-11-27T09:10:00Z",
+      "alerte": "A-001",
+      "evenement": "Brute force RDP",
+      "source": "203.0.113.99",
+      "severite": "critique"
+    },
+    {
+      "heure": "2026-11-27T09:12:00Z",
+      "alerte": "A-002",
+      "evenement": "Requêtes DNS suspectes (entropie élevée)",
+      "source": "192.168.56.20",
+      "severite": "haute"
+    },
+    {
+      "heure": "2026-11-27T09:18:00Z",
+      "alerte": "A-003",
+      "evenement": "Requêtes DNS suspectes (entropie élevée)",
+      "source": "192.168.56.31",
+      "severite": "haute"
+    }
+  ],
+  "mitre_attack": [
+    {
+      "id": "T1048",
+      "nom": "Exfiltration Over Alternative Protocol",
+      "tactique": "Exfiltration",
+      "url": "https://attack.mitre.org/techniques/T1048/",
+      "alertes": [
+        "A-003"
+      ]
+    },
+    {
+      "id": "T1071.004",
+      "nom": "Application Layer Protocol: DNS",
+      "tactique": "Command and Control",
+      "url": "https://attack.mitre.org/techniques/T1071/004/",
+      "alertes": [
+        "A-002",
+        "A-003"
+      ]
+    },
+    {
+      "id": "T1078",
+      "nom": "Valid Accounts",
+      "tactique": "Defense Evasion / Persistence / Initial Access",
+      "url": "https://attack.mitre.org/techniques/T1078/",
+      "alertes": [
+        "A-001"
+      ]
+    },
+    {
+      "id": "T1110",
+      "nom": "Brute Force",
+      "tactique": "Credential Access",
+      "url": "https://attack.mitre.org/techniques/T1110/",
+      "alertes": [
+        "A-001"
+      ]
+    },
+    {
+      "id": "T1568.002",
+      "nom": "Dynamic Resolution: Domain Generation Algorithms",
+      "tactique": "Command and Control",
+      "url": "https://attack.mitre.org/techniques/T1568/002/",
+      "alertes": [
+        "A-002",
+        "A-003"
+      ]
+    }
+  ],
+  "phases_nist_sp800_61r2": {
+    "Détection et analyse": "Qualifier l'alerte, confirmer avec les preuves, définir le périmètre",
+    "Confinement": "Bloquer la source, isoler l'hôte, désactiver les comptes concernés",
+    "Éradication": "Supprimer la cause (malware, comptes, règles), corriger la faille",
+    "Récupération": "Retour à la normale surveillé, restauration depuis sauvegarde saine",
+    "Post-incident": "Leçons apprises, mise à jour des règles de détection"
+  }
+}

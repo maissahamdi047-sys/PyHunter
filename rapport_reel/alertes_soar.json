@@ -1,0 +1,27 @@
+[
+  {
+    "alert_id": "A-001",
+    "type": "network-detection",
+    "source_tool": "PyHunter 1.0.0",
+    "rule_id": "BF-001",
+    "title": "Brute force SSH",
+    "severity": "haute",
+    "risk_score": 63,
+    "risk_level": "moyen",
+    "src_ip": "192.168.102.147",
+    "first_seen": "2026-11-29T19:38:45Z",
+    "last_seen": "2026-11-29T19:39:20Z",
+    "mitre_attack": [
+      "T1110",
+      "T1110.003"
+    ],
+    "kill_chain": "Exploitation",
+    "observables": [
+      {
+        "type": "ip",
+        "value": "192.168.102.147",
+        "verdict": "interne"
+      }
+    ]
+  }
+]

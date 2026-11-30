@@ -1,0 +1,228 @@
+{
+  "outil": "PyHunter 1.0.0",
+  "genere_le": "2026-11-29T18:53:26Z",
+  "meta": {
+    "fichiers": [
+      "lab_reel.pcap",
+      "secure_reel.log"
+    ],
+    "regles": [
+      "PS-001",
+      "BF-001",
+      "BF-002",
+      "DNS-001"
+    ],
+    "enrichissement": {
+      "mode": "hors ligne",
+      "cache": 0,
+      "api": 0,
+      "erreurs": 0
+    },
+    "evenements_analyses": 464
+  },
+  "synthese": {
+    "total_alertes": 1,
+    "par_severite": {
+      "critique": 0,
+      "haute": 1,
+      "moyenne": 0,
+      "faible": 0
+    },
+    "ip_sources": [
+      "192.168.102.147"
+    ]
+  },
+  "score_global": {
+    "score": 63,
+    "niveau": "moyen",
+    "explication": [
+      "Alerte la plus grave : A-001 (Brute force SSH) = 63/100",
+      "= 63/100 → niveau moyen"
+    ]
+  },
+  "recit": [
+    "19:38:45Z · le poste interne 192.168.102.147 : Brute force SSH (10 évts).",
+    "Phases de la Kill Chain observées : Exploitation."
+  ],
+  "kill_chain": [
+    {
+      "phase": "Reconnaissance",
+      "libelle": "Reconnaissance",
+      "alertes": [],
+      "couverte": false
+    },
+    {
+      "phase": "Weaponization",
+      "libelle": "Armement",
+      "alertes": [],
+      "couverte": false
+    },
+    {
+      "phase": "Delivery",
+      "libelle": "Livraison",
+      "alertes": [],
+      "couverte": false
+    },
+    {
+      "phase": "Exploitation",
+      "libelle": "Exploitation",
+      "alertes": [
+        "A-001"
+      ],
+      "couverte": true
+    },
+    {
+      "phase": "Installation",
+      "libelle": "Installation",
+      "alertes": [],
+      "couverte": false
+    },
+    {
+      "phase": "Command & Control",
+      "libelle": "Commande & contrôle",
+      "alertes": [],
+      "couverte": false
+    },
+    {
+      "phase": "Actions on Objectives",
+      "libelle": "Actions sur objectifs",
+      "alertes": [],
+      "couverte": false
+    }
+  ],
+  "sources": [
+    {
+      "ip": "192.168.102.147",
+      "interne": true,
+      "alertes": [
+        "A-001"
+      ],
+      "regles": [
+        "BF-001"
+      ],
+      "phases": [
+        "Exploitation"
+      ],
+      "techniques": [
+        "T1110",
+        "T1110.003"
+      ],
+      "severite_max": "haute",
+      "score": 63,
+      "premier": "2026-11-29T19:38:45Z",
+      "dernier": "2026-11-29T19:39:20Z",
+      "verdict_ti": "interne",
+      "role": "poste interne suspect"
+    }
+  ],
+  "confinement": {
+    "ip_a_bloquer": {},
+    "domaines_a_bloquer": {},
+    "hotes_a_isoler": {}
+  },
+  "alertes": [
+    {
+      "id": "A-001",
+      "rule_id": "BF-001",
+      "titre": "Brute force SSH",
+      "severite": "haute",
+      "attack": [
+        "T1110",
+        "T1110.003"
+      ],
+      "kill_chain": "Exploitation",
+      "src_ip": "192.168.102.147",
+      "debut": "2026-11-29T19:38:45Z",
+      "fin": "2026-11-29T19:39:20Z",
+      "nombre": 10,
+      "sources": [
+        "auth.log"
+      ],
+      "description": "Rafale d'échecs d'authentification SSH depuis une même adresse.",
+      "details": {
+        "service": "ssh",
+        "comptes_cibles": {
+          "admin": 2,
+          "test": 2,
+          "ubuntu": 1,
+          "oracle": 1,
+          "postgres": 1,
+          "user": 1,
+          "pi": 1,
+          "root": 1
+        },
+        "comptes_distincts": 8,
+        "echecs_par_minute": 17.1,
+        "profil": "password spraying (peu d'essais par compte, beaucoup de comptes)"
+      },
+      "preuves": [
+        "[2026-11-29T19:38:45Z] Nov 29 19:38:45 localhost sshd-session[311185]: Failed password for invalid user admin from 192.168.102.147 port 52138 ssh2",
+        "[2026-11-29T19:38:49Z] Nov 29 19:38:49 localhost sshd-session[311294]: Failed password for invalid user test from 192.168.102.147 port 39204 ssh2",
+        "[2026-11-29T19:38:53Z] Nov 29 19:38:53 localhost sshd-session[311363]: Failed password for invalid user ubuntu from 192.168.102.147 port 39214 ssh2",
+        "[2026-11-29T19:38:58Z] Nov 29 19:38:58 localhost sshd-session[311452]: Failed password for invalid user oracle from 192.168.102.147 port 52192 ssh2",
+        "[2026-11-29T19:39:00Z] Nov 29 19:39:00 localhost sshd-session[311506]: Failed password for invalid user postgres from 192.168.102.147 port 52206 ssh2",
+        "... (4 événements intermédiaires omis) ...",
+        "[2026-11-29T19:39:20Z] Nov 29 19:39:20 localhost sshd-session[311927]: Failed password for invalid user test from 192.168.102.147 port 44604 ssh2"
+      ],
+      "iocs": [
+        {
+          "type": "ip",
+          "value": "192.168.102.147",
+          "enrichissement": {
+            "verdict": "interne",
+            "source": "aucune (adresse privée, non envoyée à VT)"
+          }
+        }
+      ],
+      "reponse": [
+        "Confinement — bloquer l'IP source, désactiver temporairement le compte ciblé",
+        "Vérifier dans auth.log s'il existe un « Accepted » après les échecs (compromission)",
+        "Éradication — réinitialiser les mots de passe, imposer clés SSH + MFA",
+        "Récupération — activer fail2ban / limitation de débit, surveiller les connexions"
+      ],
+      "score": 63,
+      "niveau": "moyen",
+      "score_detail": [
+        "Sévérité de la règle « haute » : base 60",
+        "+3 : password spraying (ciblage large de comptes)",
+        "= 63/100 → niveau moyen"
+      ]
+    }
+  ],
+  "chronologie": [
+    {
+      "heure": "2026-11-29T19:38:45Z",
+      "alerte": "A-001",
+      "evenement": "Brute force SSH",
+      "source": "192.168.102.147",
+      "severite": "haute"
+    }
+  ],
+  "mitre_attack": [
+    {
+      "id": "T1110",
+      "nom": "Brute Force",
+      "tactique": "Credential Access",
+      "url": "https://attack.mitre.org/techniques/T1110/",
+      "alertes": [
+        "A-001"
+      ]
+    },
+    {
+      "id": "T1110.003",
+      "nom": "Brute Force: Password Spraying",
+      "tactique": "Credential Access",
+      "url": "https://attack.mitre.org/techniques/T1110/003/",
+      "alertes": [
+        "A-001"
+      ]
+    }
+  ],
+  "phases_nist_sp800_61r2": {
+    "Détection et analyse": "Qualifier l'alerte, confirmer avec les preuves, définir le périmètre",
+    "Confinement": "Bloquer la source, isoler l'hôte, désactiver les comptes concernés",
+    "Éradication": "Supprimer la cause (malware, comptes, règles), corriger la faille",
+    "Récupération": "Retour à la normale surveillé, restauration depuis sauvegarde saine",
+    "Post-incident": "Leçons apprises, mise à jour des règles de détection"
+  }
+}

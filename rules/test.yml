@@ -1,0 +1,69 @@
+# Règles de détection PyHunter - modifiables sans toucher au code.
+# Champs : id, titre, source, condition, fenetre, severite, attack
+# Métriques : echecs_auth | ports_distincts | entropie_dns
+# Sévérités : faible < moyenne < haute < critique
+
+- id: PS-001
+  titre: Scan de ports TCP (SYN)
+  source: pcap
+  condition: ports_distincts >= 200
+  fenetre: 30s
+  severite: moyenne
+  attack: T1046
+  kill_chain: Reconnaissance
+  description: Une même source envoie des SYN vers de nombreux couples hôte:port distincts.
+  reponse:
+    - Confinement — bloquer l'IP source au pare-feu (Windows Defender Firewall / périmètre)
+    - Vérifier quels ports ont répondu (SYN-ACK) pour mesurer l'exposition
+    - Éradication — fermer les services inutiles découverts
+    - Récupération — surveiller la source pendant 7 jours
+
+- id: BF-001
+  titre: Brute force SSH
+  source: auth.log
+  service: ssh
+  condition: echecs_auth >= 60
+  fenetre: 60s
+  severite: haute
+  attack: T1110
+  kill_chain: Exploitation
+  description: Rafale d'échecs d'authentification SSH depuis une même adresse.
+  reponse:
+    - Confinement — bloquer l'IP source, désactiver temporairement le compte ciblé
+    - Vérifier dans auth.log s'il existe un « Accepted » après les échecs (compromission)
+    - Éradication — réinitialiser les mots de passe, imposer clés SSH + MFA
+    - Récupération — activer fail2ban / limitation de débit, surveiller les connexions
+
+- id: BF-002
+  titre: Brute force RDP
+  source: evtx
+  service: rdp
+  condition: echecs_auth >= 10
+  fenetre: 60s
+  severite: haute
+  attack: T1110
+  kill_chain: Exploitation
+  description: Rafale d'événements 4625 (échec d'ouverture de session) liés à RDP.
+  reponse:
+    - Confinement — bloquer l'IP source, restreindre le port 3389 (VPN / liste blanche)
+    - Chercher un événement 4624 (succès) de la même IP après les échecs
+    - Éradication — réinitialiser les identifiants, activer NLA et verrouillage de compte
+    - Récupération — revue des sessions RDP actives et des comptes locaux
+
+- id: DNS-001
+  titre: Requêtes DNS suspectes (entropie élevée)
+  source: pcap
+  condition: entropie_dns >= 3.5
+  fenetre: 5m
+  severite: haute
+  attack: [T1071.004, T1568.002]
+  kill_chain: Command & Control
+  min_longueur: 10          # longueur minimale du sous-domaine analysé
+  min_requetes: 3           # nombre de requêtes à forte entropie vers le même domaine
+  liste_blanche: [microsoft.com, windowsupdate.com, google.com, akamaiedge.net, cloudfront.net]
+  description: Sous-domaines pseudo-aléatoires (DGA) ou très longs (tunnel DNS) vers un même domaine.
+  reponse:
+    - Confinement — isoler le poste émetteur, bloquer le domaine au niveau du résolveur DNS
+    - Analyser le poste (processus, tâches planifiées) pour trouver le malware à l'origine
+    - Éradication — supprimer le malware et sa persistance, réinitialiser les identifiants
+    - Récupération — restaurer depuis une sauvegarde saine, surveiller le DNS pendant 30 jours
