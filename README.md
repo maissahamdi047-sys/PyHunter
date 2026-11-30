@@ -1,66 +1,67 @@
-# PyHunter — Analyse de PCAP et de journaux (Projet 2, CyberOps ING-5-SSIR-S9-P3)
+# PyHunter — PCAP and Authentication Log Analysis
 
-Outil en ligne de commande, développé et testé sous **Windows** (Python 3.11+), sans SIEM :
-lit des captures **PCAP/PCAPNG** (scapy), des journaux **auth.log** (SSH) et des journaux Windows **EVTX/XML** (événements 4624/4625),
-détecte **scan de ports, brute force SSH/RDP, DNS suspect (entropie)**, enrichit les IOC via **VirusTotal** (cache local + mode hors ligne)
-et produit un **rapport HTML + JSON** avec correspondance **MITRE ATT&CK**.
+PyHunter is a Python command-line tool developed and tested on Windows (Python 3.11+). It reads PCAP/PCAPNG captures, Unix authentication logs, and Windows EVTX/XML exports; applies YAML-based detection rules; optionally enriches indicators with VirusTotal; and generates HTML and JSON reports with MITRE ATT&CK references.
 
+> PyHunter analyzes files; Npcap/Wireshark are only required when capturing traffic. Use it with data you are authorized to inspect.
+
+## Capabilities
+
+- Parse network captures, `auth.log`-style files, and Windows security events (including 4624/4625).
+- Detect configured patterns such as port scans, SSH/RDP authentication brute force, and high-entropy DNS queries.
+- Add explainable alert and overall risk scores, ATT&CK mapping, and a generated incident narrative.
+- Produce self-contained HTML and machine-readable JSON reports; export SOAR-oriented JSON and draft blocklists.
+- Support VirusTotal enrichment with local caching and offline operation.
+- Provide optional response artifacts in dry-run form; applying containment requires an explicit option.
+
+## Processing workflow
+
+```text
+Input files → Parsers and normalization → YAML rules and detectors
+           → Optional enrichment → HTML / JSON / SOAR artifacts
 ```
-Ingestion → Normalisation → Détection (règles YAML) → Enrichissement (VT + cache) → Rapport HTML/JSON
-```
 
-## Windows et RedHat : même outil, mêmes résultats
-| | Windows (PowerShell) | RedHat / Linux (bash) |
-|---|---|---|
-| Installation | `python -m venv .venv` puis `.\.venv\Scripts\Activate.ps1` | `python3.11 -m venv .venv && source .venv/bin/activate` |
-| Commandes PyHunter | identiques (`python -m pyhunter ...`), chemins en `\` | identiques, chemins en `/` |
-| Journal d'authentification | EVTX/XML (`scripts\export_windows_logs.ps1`) | `/var/log/secure` (RHEL) ou `auth.log` |
-| Générateurs d'attaques (S9) | `scripts\lab_attaques_windows.ps1` | `scripts/lab_attaques_linux.sh` |
-| Script de confinement généré | `confinement.ps1` (`-Apply`) | `confinement.sh` (`--apply`, firewalld) |
-| Guide pas à pas | `docs/Scenarios_de_test.md` | `docs/Guide_RedHat.md` |
+## Requirements and installation
 
-## Installation (PowerShell)
+Python 3.11 or later is recommended. On Windows PowerShell:
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-python -m pytest            # 46 tests
+python -m pytest
 ```
-Npcap/Wireshark ne sont nécessaires que pour **capturer** du trafic ; PyHunter se contente de **lire** des fichiers.
 
-## Utilisation
+On Linux, activate the environment with `source .venv/bin/activate` after creating it using `python3.11 -m venv .venv`.
+
+## Usage
+
+Generate lab data and analyze it offline:
+
 ```powershell
-python -m pyhunter lab --out lab_data                       # données synthétiques
+python -m pyhunter lab --out lab_data
 python -m pyhunter analyze --pcap lab_data\lab_attaque.pcap --auth-log lab_data\auth.log --annee 2026 `
-       --evtx lab_data\security_events.xml --cache lab_data\vt_cache_demo.json --offline --out rapport
+  --evtx lab_data\security_events.xml --cache lab_data\vt_cache_demo.json --offline --out rapport
 ```
-Options : `--rules` (YAML), `--offline`, `--vt-key` / variable `VT_API_KEY`, `--cache`, `--format html,json`, `--annee` (année des horodatages syslog).
-Export des journaux Windows : `scripts\export_windows_logs.ps1` (PowerShell administrateur).
 
-## Fonctionnalités ajoutées (au-delà du cahier des charges)
-- **Score de risque 0-100 expliqué** par alerte et global (seuils alignés sur le playbook SOAR : <40 / 40-69 / ≥70).
-- **Cyber Kill Chain** : couverture des 7 phases, **récit d'attaque** automatique, **dossiers par IP source**.
-- **Rapport HTML refondu** : autonome (sans script ni ressource externe), frise chronologique SVG, filtres par sévérité
-  en CSS pur, matrice MITRE ATT&CK, mode sombre, impression propre.
-- **Confinement préparé, jamais appliqué** : `--format blocklist` → `blocklist.txt` + `confinement.ps1` (dry-run, `-Apply` requis).
-- **Fil rouge SOAR** : `--format soar` → `alertes_soar.json` (observables, score, ATT&CK) prêt pour un webhook ; `--format all` pour tout.
-- `--fail-on haute` : code de sortie 2 si une alerte atteint la sévérité (intégration CI) ; `pyhunter rules` : valide et liste les règles.
+For current options, run `python -m pyhunter --help` and `python -m pyhunter analyze --help`. VirusTotal access requires a key supplied through `VT_API_KEY` or the supported CLI option. Avoid putting API keys in shell history or committed files.
 
-## Structure
-| Dossier | Contenu |
+## Repository structure
+
+| Path | Purpose |
 |---|---|
-| `pyhunter/ingest/` | lecteurs PCAP, auth.log, EVTX/XML → schéma commun `Event` |
-| `pyhunter/detectors/` | fenêtre glissante + détecteurs (scan, brute force, DNS) |
-| `pyhunter/rules.py`, `rules/default_rules.yml` | règles YAML : seuil, fenêtre, sévérité, ATT&CK |
-| `pyhunter/enrich.py` | VirusTotal, cache, hors ligne, gestion d'erreurs |
-| `pyhunter/report.py`, `mitre.py` | rapport HTML/JSON, ATT&CK |
-| `pyhunter/analysis.py`, `export.py` | score de risque, Kill Chain, dossiers par IP ; blocklist / script / SOAR |
-| `tests/` | 46 tests pytest |
-| `docs/` | `Scenarios_de_test.md`, `Guide_RedHat.md`, `Procedure_de_reponse.md` |
-| `exemple_rapport/` | rapport produit sur les données de labo |
+| `pyhunter/ingest/` | Input readers and event normalization |
+| `pyhunter/detectors/` | Detection logic |
+| `rules/` | YAML detection rules |
+| `pyhunter/enrich.py` | Optional VirusTotal enrichment, cache, and offline behavior |
+| `pyhunter/report.py`, `mitre.py` | Report generation and ATT&CK mapping |
+| `tests/` | Automated tests |
+| `docs/` | Test scenarios, Red Hat guide, and response procedure |
+| `exemple_rapport/` | Example lab report |
 
-## Limites assumées
-- Heuristiques sur SYN pur : un scan « furtif » très lent (> fenêtre) n'est pas vu (régler `fenetre`).
-- Les horodatages de auth.log sans fuseau sont interprétés en UTC.
-- Entropie DNS : risque de faux positifs sur CDN → `liste_blanche` dans la règle.
-- Données de démonstration VirusTotal fictives (cache `vt_cache_demo.json`).
+## Limitations and safe use
+
+Detection is rule- and heuristic-based; slow scans may fall outside configured time windows and DNS entropy can produce false positives. The VirusTotal demonstration cache contains sample data. Review findings in context before taking action; generated containment artifacts are not a substitute for incident-response approval.
+
+## Author
+
+**Maissa Hamdi** — [Repository](https://github.com/maissahamdi047-sys/PyHunter)
